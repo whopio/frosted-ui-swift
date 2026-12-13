@@ -8,8 +8,8 @@ struct FrostedButtonStyleViewModifier: ViewModifier {
     let iconOnly: Bool
     let fullWidth: Bool
     let tint: FrostedTint
-    let leading: FrostedIconSet?
-    let trailing: FrostedIconSet?
+    let leading: Image?
+    let trailing: Image?
 
     let pressed: Bool
     let disabled: Bool
@@ -29,8 +29,8 @@ struct FrostedButtonStyleViewModifier: ViewModifier {
         iconOnly: Bool,
         fullWidth: Bool,
         tint: FrostedTint,
-        leading: FrostedIconSet? = nil,
-        trailing: FrostedIconSet? = nil,
+        leading: Image? = nil,
+        trailing: Image? = nil,
         pressed: Bool,
         disabled: Bool,
         loading: Bool
@@ -151,15 +151,6 @@ struct FrostedButtonStyleViewModifier: ViewModifier {
         }
     }
 
-    func icon(for iconSet: FrostedIconSet) -> FrostedIcon {
-        switch size {
-        case .one: iconSet.size12
-        case .two: iconSet.size16
-        case .three: iconSet.size20
-        case .four: iconSet.size24
-        }
-    }
-
     var cornerRadius: CGFloat {
         if rounded {
             return 100
@@ -211,14 +202,18 @@ struct FrostedButtonStyleViewModifier: ViewModifier {
     func body(content: Content) -> some View {
         HStack(spacing: spacing) {
             if let leading {
-                Image(icon(for: leading))
+                leading
+                    .resizable()
+                    .scaledToFit()
                     .frame(width: iconSize, height: iconSize)
             }
 
             content
 
             if let trailing {
-                Image(icon(for: trailing))
+                trailing
+                    .resizable()
+                    .scaledToFit()
                     .frame(width: iconSize, height: iconSize)
             }
         }
@@ -286,8 +281,8 @@ public struct FrostedButtonStyle: ButtonStyle {
     let iconOnly: Bool
     let fullWidth: Bool
     let tint: FrostedTint
-    let leading: FrostedIconSet?
-    let trailing: FrostedIconSet?
+    let leading: Image?
+    let trailing: Image?
 
     let loading: Bool
 
@@ -323,8 +318,8 @@ public struct SemanticFrostedButtonStyle: ButtonStyle {
     let iconOnly: Bool
     let fullWidth: Bool
     let semantic: FrostedSemantic
-    let leading: FrostedIconSet?
-    let trailing: FrostedIconSet?
+    let leading: Image?
+    let trailing: Image?
 
     let loading: Bool
 
@@ -361,8 +356,8 @@ public extension ButtonStyle where Self == FrostedButtonStyle {
         highContrast: Bool = false,
         fullWidth: Bool = false,
         color: FrostedTint,
-        leading: FrostedIconSet? = nil,
-        trailing: FrostedIconSet? = nil,
+        leading: Image? = nil,
+        trailing: Image? = nil,
         loading: Bool = false
     ) -> Self {
         FrostedButtonStyle(
@@ -388,8 +383,8 @@ public extension ButtonStyle where Self == SemanticFrostedButtonStyle {
         highContrast: Bool = false,
         fullWidth: Bool = false,
         semantic: FrostedSemantic = .accent,
-        leading: FrostedIconSet? = nil,
-        trailing: FrostedIconSet? = nil,
+        leading: Image? = nil,
+        trailing: Image? = nil,
         loading: Bool = false
     ) -> Self {
         SemanticFrostedButtonStyle(
@@ -553,10 +548,10 @@ public extension ButtonStyle where Self == SemanticFrostedButtonStyle {
             HStack {
                 // Preferred way
                 Button("Test") {}
-                    .buttonStyle(.frosted(variant: .solid, size: size, color: .pink, leading: .sparkles))
+                    .buttonStyle(.frosted(variant: .solid, size: size, color: .pink, leading: Image(systemName: "sparkles")))
                 
                 Button("Test") {}
-                    .buttonStyle(.frosted(variant: .solid, size: size, color: .pink, leading: .sparkles, trailing: .arrowDown))
+                    .buttonStyle(.frosted(variant: .solid, size: size, color: .pink, leading: Image(systemName: "sparkles"), trailing: Image(systemName: "arrow.down")))
             }
         }
     }

@@ -7,7 +7,7 @@ public struct FrostedIconButton: View {
     let highContrast: Bool
     let fullWidth: Bool
     let color: FrostedTint
-    let icon: FrostedIconSet
+    let icon: Image
     let loading: Bool
 
     let action: () -> Void
@@ -19,7 +19,7 @@ public struct FrostedIconButton: View {
         highContrast: Bool = false,
         fullWidth: Bool = false,
         color: FrostedTint,
-        icon: FrostedIconSet,
+        icon: Image,
         loading: Bool = false,
         action: @escaping () -> Void
     ) {
@@ -57,7 +57,7 @@ public struct FrostedIconButton: View {
 
 #Preview("Icon only") {
     ForEach(FrostedButtonStyle.Size.allCases, id: \.self) { size in
-        FrostedIconButton(variant: .solid, size: size, color: .pink, icon: .sparkles) {}
-        FrostedIconButton(variant: .solid, size: size, color: .pink, icon: .sparkles, loading: true) {}
+        FrostedIconButton(variant: .solid, size: size, color: .pink, icon: Image(systemName: "sparkles")) {}
+        FrostedIconButton(variant: .solid, size: size, color: .pink, icon: Image(systemName: "sparkles"), loading: true) {}
     }
 }

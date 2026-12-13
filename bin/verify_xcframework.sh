@@ -15,10 +15,9 @@ import SwiftUI
 struct Consumer: View {
     var body: some View {
         VStack {
-            Image(FrostedIcon.plus16)
-            Image(FrostedBrandAsset.beakerGreen)
             Text("Frosted").frostedText(size: .three, weight: .medium)
-            Button("Continue") {}.buttonStyle(.frosted(size: .three, color: .gray))
+            Button("Continue") {}.buttonStyle(.frosted(size: .three, color: .gray, leading: Image(systemName: "plus")))
+            FrostedIconButton(size: .three, color: .gray, icon: Image(systemName: "plus")) {}
         }
     }
 }

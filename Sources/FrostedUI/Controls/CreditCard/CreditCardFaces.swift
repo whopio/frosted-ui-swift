@@ -138,18 +138,10 @@ private struct StateBadge: View {
     let iconSize: CGFloat
     let showsLabel: Bool
 
-    private var iconSet: FrostedIconSet {
-        switch state {
-        case .locked: .lockFilled
-        case .canceled: .ban
-        case .default: .lockFilled
-        }
-    }
-
-    private var iconName: FrostedIcon {
-        if iconSize <= 12 { return iconSet.size12 }
-        if iconSize <= 16 { return iconSet.size16 }
-        return iconSet.size20
+    private var iconName: String {
+        let name = state == .canceled ? "Ban" : "LockFilled"
+        let size = iconSize <= 12 ? 12 : iconSize <= 16 ? 16 : 20
+        return "frostedCreditCard\(name)\(size)"
     }
 
     private var label: String {
@@ -170,7 +162,7 @@ private struct StateBadge: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            Image(iconName)
+            Image(iconName, bundle: .module)
                 .renderingMode(.template)
                 .foregroundStyle(color)
                 .frame(width: iconSize, height: iconSize)
@@ -254,7 +246,7 @@ private struct CopyableField: View {
                         .lineLimit(1)
                         .fixedSize(horizontal: true, vertical: false)
 
-                    Image(didCopy ? FrostedIcon.checkmark16 : FrostedIcon.copy16)
+                    Image(didCopy ? "frostedCreditCardCheckmark16" : "frostedCreditCardCopy16", bundle: .module)
                         .renderingMode(.template)
                         .foregroundStyle(primary)
                         .id(didCopy)
