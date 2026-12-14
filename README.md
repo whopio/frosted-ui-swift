@@ -2,16 +2,16 @@
 
 ## Binary distribution
 
-Publishing a stable GitHub release (for example, `0.9.0`) runs `Release XCFramework`.
+Publishing a new stable GitHub release runs `Release XCFramework`.
 It archives iOS, iOS Simulator, macOS and Mac Catalyst with Xcode 26.5, checks imports
 for every architecture, attaches `FrostedUI.xcframework.zip` and `FrostedUICore.xcframework.zip` to that release, and
-creates the matching `binary/0.9.0` tag. The source release must be a commit on `main`.
+creates the matching `binary/<version>` tag. The source release must be a commit on `main`.
 
-The binary tag keeps the source tree and replaces only `Package.swift` with a
+The binary tag keeps the source tree and replaces only `Package.swift` with
 checksum-pinned binary targets. Consumers opt in without changing their imports:
 
 ```swift
-.package(url: "https://github.com/whopio/frosted-ui-swift.git", revision: "binary/0.9.0")
+.package(url: "https://github.com/whopio/frosted-ui-swift.git", revision: "binary/<version>")
 ```
 
 Use a binary tag only after its release workflow succeeds. Ordinary version tags
