@@ -7,17 +7,22 @@ class PublishTests < Minitest::Test
   def setup
     @root = Dir.mktmpdir
     @archive = File.join(@root, "FrostedUI.xcframework.zip")
-    @hosted = File.join(@root, "hosted.zip")
+    FileUtils.mkdir_p(File.join(@root, "hosted"))
+    @hosted = File.join(@root, "hosted", "FrostedUI.xcframework.zip")
+    @core_archive = File.join(@root, "FrostedUICore.xcframework.zip")
+    @core_hosted = File.join(@root, "hosted", "FrostedUICore.xcframework.zip")
     @source = "a" * 40
     write_archive(@archive, "rebuilt", @source)
     write_archive(@hosted, "original", @source)
+    write_archive(@core_archive, "rebuilt core", @source)
+    write_archive(@core_hosted, "original core", @source)
     @mutations = []
     @commands = []
     @existing = false
     @wrong_parent = false
     @source_status = "behind"
-    @release = { "draft" => false, "prerelease" => false, "assets" => [{ "name" => File.basename(@archive) }] }
-    @manifest = FrostedRelease.manifest("whopio/frosted-ui-swift", "0.9.0", Digest::SHA256.file(@hosted).hexdigest)
+    @release = { "draft" => false, "prerelease" => false, "assets" => [@archive, @core_archive].map { |path| { "name" => File.basename(path) } } }
+    @manifest = FrostedRelease.manifest("whopio/frosted-ui-swift", "0.9.0", Digest::SHA256.file(@hosted).hexdigest, Digest::SHA256.file(@core_hosted).hexdigest)
     @real_run = FrostedRelease.method(:run)
   end
 
@@ -26,12 +31,13 @@ class PublishTests < Minitest::Test
   end
 
   def write_archive(path, payload, revision)
+    framework = File.basename(path, ".zip")
     Dir.mktmpdir do |directory|
-      FileUtils.mkdir_p(File.join(directory, "FrostedUI.xcframework"))
-      File.write(File.join(directory, "FrostedUI.xcframework/source-revision.txt"), revision)
+      FileUtils.mkdir_p(File.join(directory, framework))
+      File.write(File.join(directory, "#{framework}/source-revision.txt"), revision)
       File.write(File.join(directory, "build.txt"), payload)
       FileUtils.rm_f(path)
-      _, status = Open3.capture2("zip", "-qr", path, "FrostedUI.xcframework", "build.txt", chdir: directory)
+      _, status = Open3.capture2("zip", "-qr", path, framework, "build.txt", chdir: directory)
       assert status.success?
     end
   end
@@ -42,7 +48,8 @@ class PublishTests < Minitest::Test
 
     @commands << args
     if args.first(3) == ["gh", "release", "download"]
-      FileUtils.cp(@hosted, File.join(args.last, File.basename(@archive)))
+      name = args[args.index("--pattern") + 1]
+      FileUtils.cp(File.join(@root, "hosted", name), File.join(args.last, name))
       return ""
     end
     return "" if args.first(3) == ["gh", "release", "upload"]
@@ -83,6 +90,25 @@ class PublishTests < Minitest::Test
     assert_equal [{ "path" => "Package.swift", "mode" => "100644", "type" => "blob", "content" => @manifest }], tree.fetch("tree")
     assert_equal "refs/tags/binary/0.9.0", @mutations.last.last.fetch("ref")
     refute @commands.any? { |args| args[2] == "upload" }
+  end
+
+  def test_interrupted_publication_uploads_only_missing_core
+    @release["assets"] = [{ "name" => File.basename(@archive) }]
+    publish
+    uploads = @commands.select { |args| args[2] == "upload" }
+    assert_equal 1, uploads.length
+    assert_includes uploads.first, @core_archive
+    expected = FrostedRelease.manifest("whopio/frosted-ui-swift", "0.9.0",
+                                     Digest::SHA256.file(@hosted).hexdigest,
+                                     Digest::SHA256.file(@core_archive).hexdigest)
+    assert_equal expected, @mutations.first.last.fetch("tree").first.fetch("content")
+  end
+
+  def test_core_archive_from_other_source_is_rejected
+    write_archive(@core_archive, "wrong core", "b" * 40)
+    assert_match(/does not match/, assert_raises(RuntimeError) { publish }.message)
+    assert_empty @commands
+    assert_empty @mutations
   end
 
   def test_completed_publication_is_idempotent
@@ -126,7 +152,7 @@ class PublishTests < Minitest::Test
     @release["assets"] = []
     publish
     assert @commands.any? { |args| args[2] == "upload" }
-    expected = FrostedRelease.manifest("whopio/frosted-ui-swift", "0.9.0", Digest::SHA256.file(@archive).hexdigest)
+    expected = FrostedRelease.manifest("whopio/frosted-ui-swift", "0.9.0", Digest::SHA256.file(@archive).hexdigest, Digest::SHA256.file(@core_archive).hexdigest)
     assert_equal expected, @mutations.first.last.fetch("tree").first.fetch("content")
   end
 
@@ -141,7 +167,7 @@ class PublishTests < Minitest::Test
   def test_prepare_only_does_not_access_github
     path = File.join(@root, "Package.swift")
     publish(["--prepare-only", path])
-    assert_equal FrostedRelease.manifest("whopio/frosted-ui-swift", "0.9.0", Digest::SHA256.file(@archive).hexdigest), File.read(path)
+    assert_equal FrostedRelease.manifest("whopio/frosted-ui-swift", "0.9.0", Digest::SHA256.file(@archive).hexdigest, Digest::SHA256.file(@core_archive).hexdigest), File.read(path)
     assert_empty @commands
     assert_empty @mutations
   end

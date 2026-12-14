@@ -1,3 +1,4 @@
+import FrostedUICore
 import SwiftUI
 
 public struct FrostedIconButton: View {
@@ -55,9 +56,16 @@ public struct FrostedIconButton: View {
     }
 }
 
+extension FrostedIconSet {
+    static var buttonPreview: Self {
+        let resource = FrostedIconResource("frostedCreditCardWhopLogo24", bundle: .module)
+        return Self(size12: resource, size16: resource, size20: resource, size24: resource, size32: resource)
+    }
+}
+
 #Preview("Icon only") {
     ForEach(FrostedButtonStyle.Size.allCases, id: \.self) { size in
-        FrostedIconButton(variant: .solid, size: size, color: .pink, icon: .sparkles) {}
-        FrostedIconButton(variant: .solid, size: size, color: .pink, icon: .sparkles, loading: true) {}
+        FrostedIconButton(variant: .solid, size: size, color: .pink, icon: .buttonPreview) {}
+        FrostedIconButton(variant: .solid, size: size, color: .pink, icon: .buttonPreview, loading: true) {}
     }
 }

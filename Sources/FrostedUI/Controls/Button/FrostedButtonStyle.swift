@@ -1,3 +1,4 @@
+import FrostedUICore
 import SwiftUI
 
 struct FrostedButtonStyleViewModifier: ViewModifier {
@@ -151,15 +152,6 @@ struct FrostedButtonStyleViewModifier: ViewModifier {
         }
     }
 
-    func icon(for iconSet: FrostedIconSet) -> FrostedIcon {
-        switch size {
-        case .one: iconSet.size12
-        case .two: iconSet.size16
-        case .three: iconSet.size20
-        case .four: iconSet.size24
-        }
-    }
-
     var cornerRadius: CGFloat {
         if rounded {
             return 100
@@ -211,14 +203,18 @@ struct FrostedButtonStyleViewModifier: ViewModifier {
     func body(content: Content) -> some View {
         HStack(spacing: spacing) {
             if let leading {
-                Image(icon(for: leading))
+                Image(leading[size.iconAssetSize])
+                    .resizable()
+                    .scaledToFit()
                     .frame(width: iconSize, height: iconSize)
             }
 
             content
 
             if let trailing {
-                Image(icon(for: trailing))
+                Image(trailing[size.iconAssetSize])
+                    .resizable()
+                    .scaledToFit()
                     .frame(width: iconSize, height: iconSize)
             }
         }
@@ -277,6 +273,15 @@ public struct FrostedButtonStyle: ButtonStyle {
         case two
         case three
         case four
+
+        var iconAssetSize: FrostedIconSet.Size {
+            switch self {
+            case .one: .size12
+            case .two: .size16
+            case .three: .size20
+            case .four: .size24
+            }
+        }
     }
 
     let variant: Variant
@@ -553,10 +558,10 @@ public extension ButtonStyle where Self == SemanticFrostedButtonStyle {
             HStack {
                 // Preferred way
                 Button("Test") {}
-                    .buttonStyle(.frosted(variant: .solid, size: size, color: .pink, leading: .sparkles))
+                    .buttonStyle(.frosted(variant: .solid, size: size, color: .pink, leading: .buttonPreview))
                 
                 Button("Test") {}
-                    .buttonStyle(.frosted(variant: .solid, size: size, color: .pink, leading: .sparkles, trailing: .arrowDown))
+                    .buttonStyle(.frosted(variant: .solid, size: size, color: .pink, leading: .buttonPreview, trailing: .buttonPreview))
             }
         }
     }

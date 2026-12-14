@@ -22,7 +22,7 @@ module FrostedRelease
     JSON.parse(run(*args, data: payload && JSON.generate(payload)))
   end
 
-  def manifest(repository, tag, checksum)
+  def manifest(repository, tag, checksum, core_checksum)
     <<~SWIFT
       // swift-tools-version: 6.0
       import PackageDescription
@@ -30,8 +30,16 @@ module FrostedRelease
       let package = Package(
           name: "FrostedUI",
           platforms: [.iOS(.v17), .macOS(.v15)],
-          products: [.library(name: "FrostedUI", targets: ["FrostedUI"])],
+          products: [
+              .library(name: "FrostedUI", targets: ["FrostedUI", "FrostedUICore"]),
+              .library(name: "FrostedUICore", targets: ["FrostedUICore"]),
+          ],
           targets: [
+              .binaryTarget(
+                  name: "FrostedUICore",
+                  url: "https://github.com/#{repository}/releases/download/#{tag}/FrostedUICore.xcframework.zip",
+                  checksum: "#{core_checksum}"
+              ),
               .binaryTarget(
                   name: "FrostedUI",
                   url: "https://github.com/#{repository}/releases/download/#{tag}/FrostedUI.xcframework.zip",
@@ -43,7 +51,8 @@ module FrostedRelease
   end
 
   def validate_archive(archive, source)
-    revision = run("unzip", "-p", File.expand_path(archive), "FrostedUI.xcframework/source-revision.txt")
+    framework = File.basename(archive, ".zip")
+    revision = run("unzip", "-p", File.expand_path(archive), "#{framework}/source-revision.txt")
     raise "Archive does not match the source release commit" unless revision == source
   end
 
@@ -65,9 +74,10 @@ module FrostedRelease
 
     root = File.expand_path("..", __dir__)
     source = run("git", "-C", root, "rev-parse", "HEAD")
-    validate_archive(archive, source)
+    core_archive = File.join(File.dirname(archive), "FrostedUICore.xcframework.zip")
+    [archive, core_archive].each { |path| validate_archive(path, source) }
     if options[:prepare_only]
-      File.write(options[:prepare_only], manifest(repository, tag, Digest::SHA256.file(archive).hexdigest))
+      File.write(options[:prepare_only], manifest(repository, tag, Digest::SHA256.file(archive).hexdigest, Digest::SHA256.file(core_archive).hexdigest))
       return
     end
 
@@ -84,17 +94,20 @@ module FrostedRelease
     end
 
     content = Dir.mktmpdir("frosted-release-") do |directory|
-      if release.fetch("assets").any? { |asset| asset.fetch("name") == File.basename(archive) }
-        run("gh", "release", "download", tag, "--repo", repository,
-            "--pattern", File.basename(archive), "--dir", directory)
-        archive = File.join(directory, File.basename(archive))
-        validate_archive(archive, source)
-      else
-        raise "Cannot attach a new archive to an immutable published release" if release["immutable"]
+      archives = [archive, core_archive].map do |path|
+        if release.fetch("assets").any? { |asset| asset.fetch("name") == File.basename(path) }
+          run("gh", "release", "download", tag, "--repo", repository,
+              "--pattern", File.basename(path), "--dir", directory)
+          path = File.join(directory, File.basename(path))
+          validate_archive(path, source)
+        else
+          raise "Cannot attach a new archive to an immutable published release" if release["immutable"]
 
-        run("gh", "release", "upload", tag, archive, "--repo", repository)
+          run("gh", "release", "upload", tag, path, "--repo", repository)
+        end
+        path
       end
-      manifest(repository, tag, Digest::SHA256.file(archive).hexdigest)
+      manifest(repository, tag, *archives.map { |path| Digest::SHA256.file(path).hexdigest })
     end
 
     binary_tag = "binary/#{tag}"

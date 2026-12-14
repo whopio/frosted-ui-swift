@@ -394,7 +394,7 @@ public extension FrostedCreditCard where Logo == EmptyView, Provider == EmptyVie
                     style: .solid,
                     flipped: $flipped,
                     logo: {
-                        Image(FrostedIcon.whopLogo24)
+                        Image("frostedCreditCardWhopLogo24", bundle: .module)
                             .renderingMode(.template)
                             .resizable()
                             .scaledToFit()
@@ -430,7 +430,7 @@ public extension FrostedCreditCard where Logo == EmptyView, Provider == EmptyVie
         tilt: true,
         flipped: $flipped,
         logo: {
-            Image(FrostedIcon.whopLogo24)
+            Image("frostedCreditCardWhopLogo24", bundle: .module)
                 .renderingMode(.template)
                 .resizable()
                 .scaledToFit()
@@ -451,7 +451,7 @@ public extension FrostedCreditCard where Logo == EmptyView, Provider == EmptyVie
 
 #Preview("Sizes (Figma)") {
     let states: [FrostedCreditCardState] = [.default, .locked, .canceled]
-    let logo: some View = Image(FrostedIcon.whopLogo12)
+    let logo: some View = Image("frostedCreditCardWhopLogo12", bundle: .module)
         .renderingMode(.template)
         .resizable()
         .aspectRatio(contentMode: .fill)
@@ -589,7 +589,7 @@ public extension FrostedCreditCard where Logo == EmptyView, Provider == EmptyVie
             size: size,
             flipped: $flipped,
             logo: {
-                Image(size == .large ? FrostedIcon.whopLogo24 : FrostedIcon.whopLogo12)
+                Image(size == .large ? "frostedCreditCardWhopLogo24" : "frostedCreditCardWhopLogo12", bundle: .module)
                     .renderingMode(.template)
                     .resizable()
                     .scaledToFit()

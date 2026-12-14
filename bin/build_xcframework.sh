@@ -12,6 +12,7 @@ OUTPUT="$(cd "$OUTPUT" && pwd)"
 xcodegen generate --spec "$ROOT/project-xcframework.yml" --project "$ROOT"
 
 framework_args=()
+core_framework_args=()
 for platform in ios simulator macos catalyst; do
     case "$platform" in
         ios) destination="generic/platform=iOS" ;;
@@ -33,8 +34,25 @@ for platform in ios simulator macos catalyst; do
         codesign --verify --deep --strict "$framework"
     fi
     framework_args+=(-framework "$framework" -debug-symbols "$archive/dSYMs/FrostedUI.framework.dSYM")
+    core_framework="$archive/Products/Library/Frameworks/FrostedUICore.framework"
+    test -d "$core_framework/Modules/FrostedUICore.swiftmodule"
+    if [ -n "${FROSTED_SIGNING_IDENTITY:-}" ]; then
+        codesign --force --timestamp --sign "$FROSTED_SIGNING_IDENTITY" "$core_framework"
+        codesign --verify --deep --strict "$core_framework"
+    fi
+    core_framework_args+=(-framework "$core_framework" -debug-symbols "$archive/dSYMs/FrostedUICore.framework.dSYM")
     echo "Archived $platform"
 done
+
+rm -rf "$OUTPUT/FrostedUICore.xcframework"
+xcodebuild -create-xcframework "${core_framework_args[@]}" -output "$OUTPUT/FrostedUICore.xcframework"
+git -C "$ROOT" rev-parse HEAD > "$OUTPUT/FrostedUICore.xcframework/source-revision.txt"
+if [ -n "${FROSTED_SIGNING_IDENTITY:-}" ]; then
+    codesign --force --timestamp --sign "$FROSTED_SIGNING_IDENTITY" "$OUTPUT/FrostedUICore.xcframework"
+    codesign --verify --strict "$OUTPUT/FrostedUICore.xcframework"
+fi
+rm -f "$OUTPUT/FrostedUICore.xcframework.zip"
+(cd "$OUTPUT" && COPYFILE_DISABLE=1 zip -qry FrostedUICore.xcframework.zip FrostedUICore.xcframework)
 
 rm -rf "$OUTPUT/FrostedUI.xcframework"
 xcodebuild -create-xcframework "${framework_args[@]}" -output "$OUTPUT/FrostedUI.xcframework"
