@@ -31,9 +31,9 @@ bash bin/verify_xcframework.sh .build/xcframework/FrostedUI.xcframework
 ```
 
 The framework carries its compiled `Assets.car` with colors and component-specific
-artwork. It does not contain the full icon or pictogram catalogs.
+artwork and brand pictograms. It does not contain the full icon catalog.
 
-## Icons and pictograms
+## Icons
 
 The icon catalog now lives in [frosted-icons-swift](https://github.com/whopio/frosted-icons-swift).
 Frosted UI has no dependency on it. SDKs can use Frosted UI without shipping the
@@ -82,10 +82,64 @@ use the corresponding individual case, such as `FrostedIcon.plus24`.
 Publish the UI/Core source and binary release before releasing the dependent icons
 update. Both binaries must resolve the same Core module from this repository.
 
-Icon and pictogram generation workflows moved to the icons repository. Frosted
-UI retains only the ten small icon variants its credit-card component uses,
-alongside its existing component artwork and colors.
+Icon generation moved to the icons repository. Brand pictograms, `FrostedBrandAsset`,
+and their generation workflow remain in Frosted UI, alongside its component artwork,
+colors, and the ten small icon variants its credit-card component uses.
 
 Consumers with custom asset-trimming scripts must update them for the separate
 `FrostedIcons` module, bundle, and catalog paths before upgrading. Existing scripts
 that expect the full catalogs inside Frosted UI are no longer compatible.
+
+## Generate brand assets
+
+Brand assets are the full-color illustrations exported from the Figma Brand Library (e.g. `BEAKER-GREEN.svg`, `5G-BLUE.svg`, etc.). They live in `Sources/FrostedUI/Resources/BrandAssets.xcassets` and are exposed through the `FrostedBrandAsset` enum in `Sources/FrostedUI/BrandAssets/BrandAsset+Extensions.swift`.
+
+To regenerate them from a folder (or zip) of SVGs:
+
+```bash
+# From the repo root, point the script at the folder Figma exported.
+./bin/generate_frosted_brand_assets.sh /path/to/Brand\ Library\ folder
+
+# Or pass a zip file directly:
+./bin/generate_frosted_brand_assets.sh /path/to/brand-library.zip
+```
+
+The script will:
+
+1. Clear `Sources/FrostedUI/Resources/BrandAssets.xcassets` (preserving its `Contents.json`).
+2. Group each set of SVGs by base name and ship them as one imageset per base. Only the regular SVG is shipped — `_dark.svg` siblings are currently skipped because they only tweak a few near-black shades (no perceivable difference at runtime) and would double the asset bundle. Dark-mode shipping is one commented line away in `generate_frosted_brand_assets.sh` (search for `DARK MODE DISABLED`) when those files diverge enough to matter.
+3. Treat each `_over_orange.svg` as a separate asset, named after the color that replaces the orange in the variant (e.g. `bookBlue`, `droneGreen`). The script picks the dominant non-gray color family that the variant introduces, ignoring shade-only tweaks. Variants that don't actually recolor anything (Figma re-exports with the same palette) are dropped — the regular asset reads fine on orange already.
+4. Convert each filename to lowerCamelCase (`BEAKER-GREEN.svg` → `beakerGreen`). Names that start with a digit are prefixed with `asset` (`3D-PRINTER-GREEN.svg` → `asset3DPrinterGreen`).
+5. Compress every SVG with [`svgo`](https://github.com/svg/svgo) (auto-installed via `npm install -g svgo` if missing).
+6. Regenerate `BrandAsset+Extensions.swift` with one `FrostedBrandAsset` case per imageset and `Image` / `UIImage` initializers.
+
+Usage in code:
+
+```swift
+// Light + dark switch automatically based on the environment:
+Image(FrostedBrandAsset.beakerGreen)
+    .resizable()
+    .scaledToFit()
+
+// Reach for the orange-friendly variant explicitly when drawing on orange:
+Image(FrostedBrandAsset.bookBlue)
+    .resizable()
+    .scaledToFit()
+```
+
+## Sync pictograms
+
+Run the `Sync Frosted Pictograms` GitHub action to pull the committed light,
+dark, and orange SVGs from
+[`whopio/frosted-ui/packages/frosted-ui-icons/pictograms`](https://github.com/whopio/frosted-ui/tree/main/packages/frosted-ui-icons/pictograms).
+The action opens a draft pull request containing the regenerated
+`BrandAssets.xcassets` catalog and `FrostedBrandAsset` Swift API. It uses the
+existing brand-asset generator to omit near-duplicate dark variants, discard
+orange variants that do not materially recolor the artwork, and compress the
+remaining SVGs with a pinned SVGO version.
+
+To generate the same output locally:
+
+```bash
+./bin/generate_frosted_brand_assets.sh /path/to/frosted-ui/packages/frosted-ui-icons/pictograms
+```
