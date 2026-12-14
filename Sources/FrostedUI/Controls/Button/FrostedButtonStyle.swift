@@ -1,3 +1,4 @@
+import FrostedUICore
 import SwiftUI
 
 struct FrostedButtonStyleViewModifier: ViewModifier {
@@ -272,6 +273,15 @@ public struct FrostedButtonStyle: ButtonStyle {
         case two
         case three
         case four
+
+        var iconAssetSize: FrostedIconSet.Size {
+            switch self {
+            case .one: .size12
+            case .two: .size16
+            case .three: .size20
+            case .four: .size24
+            }
+        }
     }
 
     let variant: Variant
@@ -356,7 +366,61 @@ public extension ButtonStyle where Self == FrostedButtonStyle {
         highContrast: Bool = false,
         fullWidth: Bool = false,
         color: FrostedTint,
-        leading: Image? = nil,
+        leading: FrostedIconSet? = nil,
+        trailing: FrostedIconSet? = nil,
+        loading: Bool = false
+    ) -> Self {
+        FrostedButtonStyle(
+            variant: variant,
+            size: size,
+            rounded: rounded,
+            highContrast: highContrast,
+            iconOnly: false,
+            fullWidth: fullWidth,
+            tint: color,
+            leading: leading.map { Image($0[size.iconAssetSize]) },
+            trailing: trailing.map { Image($0[size.iconAssetSize]) },
+            loading: loading
+        )
+    }
+}
+
+public extension ButtonStyle where Self == SemanticFrostedButtonStyle {
+    static func frosted(
+        variant: FrostedButtonStyle.Variant = .solid,
+        size: FrostedButtonStyle.Size,
+        rounded: Bool = false,
+        highContrast: Bool = false,
+        fullWidth: Bool = false,
+        semantic: FrostedSemantic = .accent,
+        leading: FrostedIconSet? = nil,
+        trailing: FrostedIconSet? = nil,
+        loading: Bool = false
+    ) -> Self {
+        SemanticFrostedButtonStyle(
+            variant: variant,
+            size: size,
+            rounded: rounded,
+            highContrast: highContrast,
+            iconOnly: false,
+            fullWidth: fullWidth,
+            semantic: semantic,
+            leading: leading.map { Image($0[size.iconAssetSize]) },
+            trailing: trailing.map { Image($0[size.iconAssetSize]) },
+            loading: loading
+        )
+    }
+}
+
+public extension ButtonStyle where Self == FrostedButtonStyle {
+    static func frosted(
+        variant: FrostedButtonStyle.Variant = .solid,
+        size: FrostedButtonStyle.Size,
+        rounded: Bool = false,
+        highContrast: Bool = false,
+        fullWidth: Bool = false,
+        color: FrostedTint,
+        leading: Image,
         trailing: Image? = nil,
         loading: Bool = false
     ) -> Self {
@@ -383,7 +447,7 @@ public extension ButtonStyle where Self == SemanticFrostedButtonStyle {
         highContrast: Bool = false,
         fullWidth: Bool = false,
         semantic: FrostedSemantic = .accent,
-        leading: Image? = nil,
+        leading: Image,
         trailing: Image? = nil,
         loading: Bool = false
     ) -> Self {
@@ -396,6 +460,58 @@ public extension ButtonStyle where Self == SemanticFrostedButtonStyle {
             fullWidth: fullWidth,
             semantic: semantic,
             leading: leading,
+            trailing: trailing,
+            loading: loading
+        )
+    }
+}
+
+public extension ButtonStyle where Self == FrostedButtonStyle {
+    static func frosted(
+        variant: FrostedButtonStyle.Variant = .solid,
+        size: FrostedButtonStyle.Size,
+        rounded: Bool = false,
+        highContrast: Bool = false,
+        fullWidth: Bool = false,
+        color: FrostedTint,
+        trailing: Image,
+        loading: Bool = false
+    ) -> Self {
+        FrostedButtonStyle(
+            variant: variant,
+            size: size,
+            rounded: rounded,
+            highContrast: highContrast,
+            iconOnly: false,
+            fullWidth: fullWidth,
+            tint: color,
+            leading: nil,
+            trailing: trailing,
+            loading: loading
+        )
+    }
+}
+
+public extension ButtonStyle where Self == SemanticFrostedButtonStyle {
+    static func frosted(
+        variant: FrostedButtonStyle.Variant = .solid,
+        size: FrostedButtonStyle.Size,
+        rounded: Bool = false,
+        highContrast: Bool = false,
+        fullWidth: Bool = false,
+        semantic: FrostedSemantic = .accent,
+        trailing: Image,
+        loading: Bool = false
+    ) -> Self {
+        SemanticFrostedButtonStyle(
+            variant: variant,
+            size: size,
+            rounded: rounded,
+            highContrast: highContrast,
+            iconOnly: false,
+            fullWidth: fullWidth,
+            semantic: semantic,
+            leading: nil,
             trailing: trailing,
             loading: loading
         )

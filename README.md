@@ -4,11 +4,11 @@
 
 Publishing a stable GitHub release (for example, `0.9.0`) runs `Release XCFramework`.
 It archives iOS, iOS Simulator, macOS and Mac Catalyst with Xcode 26.5, checks imports
-for every architecture, attaches `FrostedUI.xcframework.zip` to that release, and
+for every architecture, attaches `FrostedUI.xcframework.zip` and `FrostedUICore.xcframework.zip` to that release, and
 creates the matching `binary/0.9.0` tag. The source release must be a commit on `main`.
 
 The binary tag keeps the source tree and replaces only `Package.swift` with a
-checksum-pinned binary target. Consumers opt in without changing their imports:
+checksum-pinned binary targets. Consumers opt in without changing their imports:
 
 ```swift
 .package(url: "https://github.com/whopio/frosted-ui-swift.git", revision: "binary/0.9.0")
@@ -39,31 +39,48 @@ The icon catalog now lives in [frosted-icons-swift](https://github.com/whopio/fr
 Frosted UI has no dependency on it. SDKs can use Frosted UI without shipping the
 icon catalog; apps can explicitly add both packages.
 
-This is a breaking source and binary change. `FrostedIcon`, `FrostedIconSet`, and
-`FrostedBrandAsset` now require the `FrostedIcons` product and `import FrostedIcons`.
-Rebuild clients when upgrading. `AIBallView` remains in Frosted UI.
+`FrostedUICore` is a separate library product and module in this repository. It
+contains `FrostedIconSet` and bundle-aware `FrostedIconResource` values, with no
+assets or dependency on the catalog. Both Frosted UI and Frosted Icons import and
+re-export Core. An icons-only consumer links Core without the UI components;
+a UI-only consumer never depends on the icons repository.
 
-Button styles' `leading` / `trailing` parameters and `FrostedIconButton`'s `icon`
-parameter now accept SwiftUI `Image` values. They work with SF Symbols, your own
-assets, or an image loaded by Frosted Icons:
+Add the `FrostedIcons` product and `import FrostedIcons` to use catalog APIs.
+The icons package generates the family definitions; buttons select the matching
+12, 16, 20, or 24-point artwork automatically:
+
+```swift
+import SwiftUI
+import FrostedUI
+import FrostedIcons
+
+Button("Continue") {}
+    .buttonStyle(.frosted(size: .three, color: .gray, leading: .plus))
+
+FrostedIconButton(size: .two, color: .gray, icon: .plus) {}
+Image(FrostedIconSet.plus.size24)
+```
+
+UI-only consumers can pass ordinary images:
 
 ```swift
 import SwiftUI
 import FrostedUI
 
+FrostedIconButton(size: .three, color: .gray, icon: Image(systemName: "plus")) {}
 Button("Continue") {}
     .buttonStyle(.frosted(size: .three, color: .gray, leading: Image(systemName: "plus")))
-
-// With the optional FrostedIcons product added to your target:
-import FrostedIcons
-
-Button("Continue") {}
-    .buttonStyle(.frosted(size: .three, color: .gray, leading: Image(FrostedIcon.plus20)))
 ```
 
-Replace `leading: .plus` with `leading: Image(FrostedIcon.plus20)` for a size-three
-button. Choose the artwork size to match the button: one → 12, two → 16,
-three → 20, four → 24. Buttons fit the supplied image to that size.
+This remains a breaking source and binary change: rebuild clients when upgrading.
+`FrostedIconSet.size12` through `size32` now return `FrostedIconResource` rather
+than the catalog-specific `FrostedIcon` enum. `Image`, `UIImage`, and `NSImage`
+initializers accept those references. Code explicitly requiring the enum should
+use the corresponding individual case, such as `FrostedIcon.plus24`.
+`AIBallView` remains in Frosted UI.
+
+Publish the UI/Core source and binary release before releasing the dependent icons
+update. Both binaries must resolve the same Core module from this repository.
 
 Icon and pictogram generation workflows moved to the icons repository. Frosted
 UI retains only the ten small icon variants its credit-card component uses,

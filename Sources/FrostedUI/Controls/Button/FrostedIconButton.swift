@@ -1,3 +1,4 @@
+import FrostedUICore
 import SwiftUI
 
 public struct FrostedIconButton: View {
@@ -30,6 +31,28 @@ public struct FrostedIconButton: View {
         self.fullWidth = fullWidth
         self.color = color
         self.icon = icon
+        self.loading = loading
+        self.action = action
+    }
+
+    public init(
+        variant: FrostedButtonStyle.Variant = .solid,
+        size: FrostedButtonStyle.Size,
+        rounded: Bool = true,
+        highContrast: Bool = false,
+        fullWidth: Bool = false,
+        color: FrostedTint,
+        icon: FrostedIconSet,
+        loading: Bool = false,
+        action: @escaping () -> Void
+    ) {
+        self.variant = variant
+        self.size = size
+        self.rounded = rounded
+        self.highContrast = highContrast
+        self.fullWidth = fullWidth
+        self.color = color
+        self.icon = Image(icon[size.iconAssetSize])
         self.loading = loading
         self.action = action
     }
