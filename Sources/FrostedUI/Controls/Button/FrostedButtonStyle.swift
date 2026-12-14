@@ -9,8 +9,8 @@ struct FrostedButtonStyleViewModifier: ViewModifier {
     let iconOnly: Bool
     let fullWidth: Bool
     let tint: FrostedTint
-    let leading: Image?
-    let trailing: Image?
+    let leading: FrostedIconSet?
+    let trailing: FrostedIconSet?
 
     let pressed: Bool
     let disabled: Bool
@@ -30,8 +30,8 @@ struct FrostedButtonStyleViewModifier: ViewModifier {
         iconOnly: Bool,
         fullWidth: Bool,
         tint: FrostedTint,
-        leading: Image? = nil,
-        trailing: Image? = nil,
+        leading: FrostedIconSet? = nil,
+        trailing: FrostedIconSet? = nil,
         pressed: Bool,
         disabled: Bool,
         loading: Bool
@@ -203,7 +203,7 @@ struct FrostedButtonStyleViewModifier: ViewModifier {
     func body(content: Content) -> some View {
         HStack(spacing: spacing) {
             if let leading {
-                leading
+                Image(leading[size.iconAssetSize])
                     .resizable()
                     .scaledToFit()
                     .frame(width: iconSize, height: iconSize)
@@ -212,7 +212,7 @@ struct FrostedButtonStyleViewModifier: ViewModifier {
             content
 
             if let trailing {
-                trailing
+                Image(trailing[size.iconAssetSize])
                     .resizable()
                     .scaledToFit()
                     .frame(width: iconSize, height: iconSize)
@@ -291,8 +291,8 @@ public struct FrostedButtonStyle: ButtonStyle {
     let iconOnly: Bool
     let fullWidth: Bool
     let tint: FrostedTint
-    let leading: Image?
-    let trailing: Image?
+    let leading: FrostedIconSet?
+    let trailing: FrostedIconSet?
 
     let loading: Bool
 
@@ -328,8 +328,8 @@ public struct SemanticFrostedButtonStyle: ButtonStyle {
     let iconOnly: Bool
     let fullWidth: Bool
     let semantic: FrostedSemantic
-    let leading: Image?
-    let trailing: Image?
+    let leading: FrostedIconSet?
+    let trailing: FrostedIconSet?
 
     let loading: Bool
 
@@ -378,8 +378,8 @@ public extension ButtonStyle where Self == FrostedButtonStyle {
             iconOnly: false,
             fullWidth: fullWidth,
             tint: color,
-            leading: leading.map { Image($0[size.iconAssetSize]) },
-            trailing: trailing.map { Image($0[size.iconAssetSize]) },
+            leading: leading,
+            trailing: trailing,
             loading: loading
         )
     }
@@ -405,8 +405,8 @@ public extension ButtonStyle where Self == SemanticFrostedButtonStyle {
             iconOnly: false,
             fullWidth: fullWidth,
             semantic: semantic,
-            leading: leading.map { Image($0[size.iconAssetSize]) },
-            trailing: trailing.map { Image($0[size.iconAssetSize]) },
+            leading: leading,
+            trailing: trailing,
             loading: loading
         )
     }

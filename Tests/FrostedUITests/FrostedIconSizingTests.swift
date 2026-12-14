@@ -17,15 +17,14 @@ final class FrostedIconSizingTests: XCTestCase {
             (.three, icons.size20), (.four, icons.size24),
         ]
         for (size, resource) in cases {
-            let expected = Image(resource)
             let button = FrostedIconButton(size: size, color: .gray, icon: icons) {}
             let style: FrostedButtonStyle = .frosted(size: size, color: .gray, leading: icons, trailing: icons)
             let semantic: SemanticFrostedButtonStyle = .frosted(size: size, leading: icons, trailing: icons)
-            XCTAssertEqual(button.icon, expected)
-            XCTAssertEqual(style.leading, expected)
-            XCTAssertEqual(style.trailing, expected)
-            XCTAssertEqual(semantic.leading, expected)
-            XCTAssertEqual(semantic.trailing, expected)
+            XCTAssertEqual(button.icon[size.iconAssetSize], resource)
+            XCTAssertEqual(style.leading?[size.iconAssetSize], resource)
+            XCTAssertEqual(style.trailing?[size.iconAssetSize], resource)
+            XCTAssertEqual(semantic.leading?[size.iconAssetSize], resource)
+            XCTAssertEqual(semantic.trailing?[size.iconAssetSize], resource)
         }
     }
 

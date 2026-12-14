@@ -8,7 +8,7 @@ public struct FrostedIconButton: View {
     let highContrast: Bool
     let fullWidth: Bool
     let color: FrostedTint
-    let icon: Image
+    let icon: FrostedIconSet
     let loading: Bool
 
     let action: () -> Void
@@ -30,7 +30,7 @@ public struct FrostedIconButton: View {
         self.highContrast = highContrast
         self.fullWidth = fullWidth
         self.color = color
-        self.icon = Image(icon[size.iconAssetSize])
+        self.icon = icon
         self.loading = loading
         self.action = action
     }
