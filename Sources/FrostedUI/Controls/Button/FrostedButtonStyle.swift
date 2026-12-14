@@ -412,112 +412,6 @@ public extension ButtonStyle where Self == SemanticFrostedButtonStyle {
     }
 }
 
-public extension ButtonStyle where Self == FrostedButtonStyle {
-    static func frosted(
-        variant: FrostedButtonStyle.Variant = .solid,
-        size: FrostedButtonStyle.Size,
-        rounded: Bool = false,
-        highContrast: Bool = false,
-        fullWidth: Bool = false,
-        color: FrostedTint,
-        leading: Image,
-        trailing: Image? = nil,
-        loading: Bool = false
-    ) -> Self {
-        FrostedButtonStyle(
-            variant: variant,
-            size: size,
-            rounded: rounded,
-            highContrast: highContrast,
-            iconOnly: false,
-            fullWidth: fullWidth,
-            tint: color,
-            leading: leading,
-            trailing: trailing,
-            loading: loading
-        )
-    }
-}
-
-public extension ButtonStyle where Self == SemanticFrostedButtonStyle {
-    static func frosted(
-        variant: FrostedButtonStyle.Variant = .solid,
-        size: FrostedButtonStyle.Size,
-        rounded: Bool = false,
-        highContrast: Bool = false,
-        fullWidth: Bool = false,
-        semantic: FrostedSemantic = .accent,
-        leading: Image,
-        trailing: Image? = nil,
-        loading: Bool = false
-    ) -> Self {
-        SemanticFrostedButtonStyle(
-            variant: variant,
-            size: size,
-            rounded: rounded,
-            highContrast: highContrast,
-            iconOnly: false,
-            fullWidth: fullWidth,
-            semantic: semantic,
-            leading: leading,
-            trailing: trailing,
-            loading: loading
-        )
-    }
-}
-
-public extension ButtonStyle where Self == FrostedButtonStyle {
-    static func frosted(
-        variant: FrostedButtonStyle.Variant = .solid,
-        size: FrostedButtonStyle.Size,
-        rounded: Bool = false,
-        highContrast: Bool = false,
-        fullWidth: Bool = false,
-        color: FrostedTint,
-        trailing: Image,
-        loading: Bool = false
-    ) -> Self {
-        FrostedButtonStyle(
-            variant: variant,
-            size: size,
-            rounded: rounded,
-            highContrast: highContrast,
-            iconOnly: false,
-            fullWidth: fullWidth,
-            tint: color,
-            leading: nil,
-            trailing: trailing,
-            loading: loading
-        )
-    }
-}
-
-public extension ButtonStyle where Self == SemanticFrostedButtonStyle {
-    static func frosted(
-        variant: FrostedButtonStyle.Variant = .solid,
-        size: FrostedButtonStyle.Size,
-        rounded: Bool = false,
-        highContrast: Bool = false,
-        fullWidth: Bool = false,
-        semantic: FrostedSemantic = .accent,
-        trailing: Image,
-        loading: Bool = false
-    ) -> Self {
-        SemanticFrostedButtonStyle(
-            variant: variant,
-            size: size,
-            rounded: rounded,
-            highContrast: highContrast,
-            iconOnly: false,
-            fullWidth: fullWidth,
-            semantic: semantic,
-            leading: nil,
-            trailing: trailing,
-            loading: loading
-        )
-    }
-}
-
 #Preview("Semantic") {
     @Previewable @State var semantic: FrostedSemantic = .accent
 
@@ -664,10 +558,10 @@ public extension ButtonStyle where Self == SemanticFrostedButtonStyle {
             HStack {
                 // Preferred way
                 Button("Test") {}
-                    .buttonStyle(.frosted(variant: .solid, size: size, color: .pink, leading: Image(systemName: "sparkles")))
+                    .buttonStyle(.frosted(variant: .solid, size: size, color: .pink, leading: .buttonPreview))
                 
                 Button("Test") {}
-                    .buttonStyle(.frosted(variant: .solid, size: size, color: .pink, leading: Image(systemName: "sparkles"), trailing: Image(systemName: "arrow.down")))
+                    .buttonStyle(.frosted(variant: .solid, size: size, color: .pink, leading: .buttonPreview, trailing: .buttonPreview))
             }
         }
     }

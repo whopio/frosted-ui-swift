@@ -20,28 +20,6 @@ public struct FrostedIconButton: View {
         highContrast: Bool = false,
         fullWidth: Bool = false,
         color: FrostedTint,
-        icon: Image,
-        loading: Bool = false,
-        action: @escaping () -> Void
-    ) {
-        self.variant = variant
-        self.size = size
-        self.rounded = rounded
-        self.highContrast = highContrast
-        self.fullWidth = fullWidth
-        self.color = color
-        self.icon = icon
-        self.loading = loading
-        self.action = action
-    }
-
-    public init(
-        variant: FrostedButtonStyle.Variant = .solid,
-        size: FrostedButtonStyle.Size,
-        rounded: Bool = true,
-        highContrast: Bool = false,
-        fullWidth: Bool = false,
-        color: FrostedTint,
         icon: FrostedIconSet,
         loading: Bool = false,
         action: @escaping () -> Void
@@ -78,9 +56,16 @@ public struct FrostedIconButton: View {
     }
 }
 
+extension FrostedIconSet {
+    static var buttonPreview: Self {
+        let resource = FrostedIconResource("frostedCreditCardWhopLogo24", bundle: .module)
+        return Self(size12: resource, size16: resource, size20: resource, size24: resource, size32: resource)
+    }
+}
+
 #Preview("Icon only") {
     ForEach(FrostedButtonStyle.Size.allCases, id: \.self) { size in
-        FrostedIconButton(variant: .solid, size: size, color: .pink, icon: Image(systemName: "sparkles")) {}
-        FrostedIconButton(variant: .solid, size: size, color: .pink, icon: Image(systemName: "sparkles"), loading: true) {}
+        FrostedIconButton(variant: .solid, size: size, color: .pink, icon: .buttonPreview) {}
+        FrostedIconButton(variant: .solid, size: size, color: .pink, icon: .buttonPreview, loading: true) {}
     }
 }

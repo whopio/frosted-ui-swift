@@ -61,16 +61,9 @@ FrostedIconButton(size: .two, color: .gray, icon: .plus) {}
 Image(FrostedIconSet.plus.size24)
 ```
 
-UI-only consumers can pass ordinary images:
-
-```swift
-import SwiftUI
-import FrostedUI
-
-FrostedIconButton(size: .three, color: .gray, icon: Image(systemName: "plus")) {}
-Button("Continue") {}
-    .buttonStyle(.frosted(size: .three, color: .gray, leading: Image(systemName: "plus")))
-```
+Button icon parameters accept only `FrostedIconSet`; plain `Image` arguments are
+not supported. UI-only consumers can omit icons or provide a `FrostedIconSet`
+backed by their own bundled artwork.
 
 This remains a breaking source and binary change: rebuild clients when upgrading.
 `FrostedIconSet.size12` through `size32` now return `FrostedIconResource` rather

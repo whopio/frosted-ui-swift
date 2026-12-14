@@ -29,16 +29,9 @@ final class FrostedIconSizingTests: XCTestCase {
         }
     }
 
-    func testPlainImagesAndAbsentIconsRemainSupported() {
-        let image = Image(systemName: "plus")
-        let button = FrostedIconButton(size: .three, color: .gray, icon: image) {}
-        let leading: FrostedButtonStyle = .frosted(size: .three, color: .gray, leading: image)
-        let trailing: FrostedButtonStyle = .frosted(size: .three, color: .gray, trailing: image)
+    func testAbsentIconsRemainSupported() {
         let empty: FrostedButtonStyle = .frosted(size: .three, color: .gray)
         let nilIcons: FrostedButtonStyle = .frosted(size: .three, color: .gray, leading: nil, trailing: nil)
-        XCTAssertEqual(button.icon, image)
-        XCTAssertEqual(leading.leading, image)
-        XCTAssertEqual(trailing.trailing, image)
         XCTAssertNil(empty.leading)
         XCTAssertNil(nilIcons.trailing)
     }

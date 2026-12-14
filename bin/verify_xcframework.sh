@@ -30,8 +30,7 @@ struct Consumer: View {
         VStack {
             Image(FrostedBrandAsset.beakerGreen)
             Text("Frosted").frostedText(size: .three, weight: .medium)
-            Button("Continue") {}.buttonStyle(.frosted(size: .three, color: .gray, leading: Image(systemName: "plus")))
-            FrostedIconButton(size: .three, color: .gray, icon: Image(systemName: "plus")) {}
+            Button("Continue") {}.buttonStyle(.frosted(size: .three, color: .gray))
         }
     }
 }
